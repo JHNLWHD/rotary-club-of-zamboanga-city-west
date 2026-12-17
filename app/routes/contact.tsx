@@ -61,6 +61,7 @@ export default function Contact() {
           meetingInfo={contactData.meetingInfo}
           contactInfo={contactData.contactInfo}
           headingAs="h1"
+          failed={searchParams.get("error") === "1"}
         />
       </Container>
     </Box>

@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rotaryzcwest",
+  "main": "workers/app.ts",
+  "compatibility_date": "2026-12-01",
+  // nodejs_compat: app/lib/service-project-contentful.server.ts reads process.env.
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Keep vars set in the dashboard (CONTACT_*_EMAIL, ALLOWED_HOSTNAMES); otherwise each deploy wipes them.
+  "keep_vars": true,
+  // assets.directory (build/client) is filled in by @cloudflare/vite-plugin.
+  "assets": {},
+  // Runtime secrets (never in this file): TURNSTILE_SECRET_KEY, RESEND_API_KEY,
+  // CONTENTFUL_PREVIEW_ACCESS_TOKEN (draft preview only).
+  // CONTACT_TO_EMAIL / CONTACT_FROM_EMAIL are set in the dashboard (Settings > Variables
+  // and Secrets) or in an untracked .dev.vars; ALLOWED_HOSTNAMES is optional.
+  // Per-IP limit on POST /api/contact (5 per minute). namespace_id is an arbitrary
+  // per-account unique number, not a created resource.
+  "ratelimits": [
+    {
+      "name": "CONTACT_LIMITER",
+      "namespace_id": "7103",
+      "simple": { "limit": 5, "period": 60 }
+    }
+  ]
+}

@@ -29,6 +29,7 @@ function load(path, imports = {}, preview = false) {
 const sections = {};
 for (const name of ["ContactSection", "HeroSection", "ProjectHighlightsSection", "StatsSection"]) {
   sections[`../components/homepage/${name}`] = load(`../app/components/homepage/${name}.tsx`, {
+    "../ui/TurnstileWidget": { TurnstileWidget: () => null },
     "../ui/ProjectCard": { ProjectCard: () => null },
     "~/lib/project-image-fallback": load("../app/lib/project-image-fallback.ts"),
   });
@@ -200,16 +201,15 @@ test("root contact renders on the homepage with the native accessible inquiry fo
   assert.doesNotMatch(html, /route@example\.org/);
   const form = html.match(/<form\b[\s\S]*?<\/form>/)?.[0];
   assert.ok(form);
-  for (const attribute of ['name="contact"', 'method="POST"', 'action="/thank-you"', 'data-netlify="true"', 'data-netlify-honeypot="bot-field"']) {
+  for (const attribute of ['name="contact"', 'method="POST"', 'action="/api/contact"']) {
     assert.ok(form.includes(attribute), attribute);
   }
   const names = [...form.matchAll(/<(?:input|textarea)\b[^>]*\bname="([^"]+)"/g)].map((match) => match[1]).sort();
-  assert.deepEqual(names, ["bot-field", "email", "form-name", "message", "name"]);
+  assert.deepEqual(names, ["bot-field", "email", "message", "name"]);
   for (const field of ["name", "email", "message"]) {
     assert.ok(form.includes(`for="contact-${field}"`));
     assert.match(form.match(new RegExp(`<(?:input|textarea)\\b[^>]*id="contact-${field}"[^>]*>`))?.[0] ?? "", /required=""/);
   }
-  assert.match(readFileSync(new URL("../public/thank-you/index.html", import.meta.url), "utf8"), /Thank you for reaching out/);
 });
 
 test("missing or partial root contact keeps the homepage contact fallback", () => {

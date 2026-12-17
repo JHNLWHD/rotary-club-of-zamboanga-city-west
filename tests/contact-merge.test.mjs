@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
@@ -21,7 +21,9 @@ function load(path, imports = {}) {
   return exports;
 }
 
-const section = load("../app/components/homepage/ContactSection.tsx");
+const section = load("../app/components/homepage/ContactSection.tsx", {
+  "../ui/TurnstileWidget": { TurnstileWidget: () => createElement("div", { "data-turnstile": "" }) },
+});
 const thankYou = load("../app/routes/thank-you.tsx");
 const contactData = {
   meetingInfo: { day: "Friday", time: "6 PM", location: "Club venue", address: "Zamboanga City" },
@@ -44,21 +46,17 @@ function render(Component) {
   return renderToStaticMarkup(createElement(ChakraProvider, { value: defaultSystem }, createElement(Component)));
 }
 
-test("merged contact form retains Netlify fields and accessible labels", () => {
+test("contact form posts to the Worker with a honeypot, Turnstile and accessible labels", () => {
   const html = render(contactRoute().default);
   const form = html.match(/<form\b[\s\S]*?<\/form>/)?.[0];
   assert.ok(form);
-  const staticForm = readFileSync(new URL("../public/forms.html", import.meta.url), "utf8");
-  const fieldNames = (markup) => [...markup.matchAll(/<(?:input|textarea)\b[^>]*\bname="([^"]+)"/g)]
-    .map((match) => match[1]).sort();
-  assert.deepEqual(fieldNames(form), ["bot-field", "email", "form-name", "message", "name"]);
-  assert.deepEqual(fieldNames(form), fieldNames(staticForm));
-  for (const markup of [form, staticForm]) {
-    for (const attribute of ['name="contact"', 'method="POST"', 'action="/thank-you"', 'data-netlify="true"', 'data-netlify-honeypot="bot-field"']) {
-      assert.ok(markup.includes(attribute), attribute);
-    }
-    assert.match(markup, /name="form-name"[^>]*value="contact"/);
+  const fieldNames = [...form.matchAll(/<(?:input|textarea)\b[^>]*\bname="([^"]+)"/g)].map((match) => match[1]).sort();
+  assert.deepEqual(fieldNames, ["bot-field", "email", "message", "name"]);
+  for (const attribute of ['name="contact"', 'method="POST"', 'action="/api/contact"']) {
+    assert.ok(form.includes(attribute), attribute);
   }
+  assert.doesNotMatch(form, /netlify|form-name/i);
+  assert.ok(form.includes("data-turnstile"), "Turnstile widget sits inside the form");
   for (const field of ["name", "email", "message"]) {
     assert.ok(form.includes(`for="contact-${field}"`));
     const control = form.match(new RegExp(`<(?:input|textarea)\\b[^>]*id="contact-${field}"[^>]*>`))?.[0];
@@ -68,16 +66,19 @@ test("merged contact form retains Netlify fields and accessible labels", () => {
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
 });
 
-test("native form submits to a static page before Netlify's SSR fallback", () => {
-  const form = render(contactRoute().default).match(/<form\b[^>]*>/)?.[0];
-  const action = form.match(/action="([^"]+)"/)[1];
-  const confirmation = readFileSync(new URL(`../public${action}/index.html`, import.meta.url), "utf8");
-  assert.match(confirmation, /Thank you for reaching out/);
-  assert.match(confirmation, /name="robots" content="noindex, nofollow"/);
-  assert.match(confirmation, /href="\/"/);
-  const routing = readFileSync(new URL("../netlify.toml", import.meta.url), "utf8");
-  assert.doesNotMatch(routing, /conditions\s*=\s*\{[^}]*Method\s*=/, "Netlify redirects cannot match HTTP methods");
-  assert.match(routing, /force\s*=\s*false/, "Static files must take precedence over the SSR fallback");
+test("a failed submission redirects to /contact?error=1, which explains it above the form", () => {
+  assert.doesNotMatch(render(contactRoute().default), /role="alert"/);
+  const html = render(contactRoute(contactData, "error=1").default);
+  assert.match(html, /role="alert"[^>]*>Your message could not be sent/);
+  assert.match(html, /<form\b/);
+});
+
+test("no static page shadows the SSR /thank-you route and nothing depends on Netlify", () => {
+  for (const path of ["../public/thank-you", "../public/forms.html", "../netlify.toml"]) {
+    assert.equal(existsSync(new URL(path, import.meta.url)), false, path);
+  }
+  assert.ok(existsSync(new URL("../app/routes/thank-you.tsx", import.meta.url)));
+  assert.match(readFileSync(new URL("../app/routes.ts", import.meta.url), "utf8"), /route\("thank-you", "routes\/thank-you\.tsx"\)/);
 });
 
 test("legacy success URL uses the reviewed confirmation without an app POST handler", () => {

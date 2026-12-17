@@ -1,17 +1,22 @@
 ## Purpose
 
-Define the behavior of `/thank-you`: the static post-submission confirmation page at `public/thank-you/index.html`, with an equivalent app view in `app/routes/thank-you.tsx` for local and legacy client navigation. Both have `noindex` metadata to avoid indexing thin confirmation pages.
+Define the behavior of `/thank-you`: the server-rendered post-submission confirmation page in `app/routes/thank-you.tsx`, reached by a redirect from the contact Worker endpoint. It has `noindex` metadata to avoid indexing a thin confirmation page.
 
 ## Requirements
 
-### Requirement: Netlify owns form submission processing
+### Requirement: The contact Worker owns form submission processing
 
-The form SHALL retain its Netlify attributes and `/thank-you` action URL. The build SHALL copy `public/thank-you/index.html` into the static output, and static files SHALL take precedence over SSR routing. Redirect rules SHALL NOT depend on unsupported HTTP-method conditions. The route SHALL NOT export a POST action that reports success without storing the submission. Netlify SHALL handle the submission before showing the confirmation page. The static and app views SHALL keep the same confirmation copy and homepage link.
+The contact form SHALL post to `/api/contact`, handled by the Worker before React Router. For a native form post (no JSON `Accept`), a stored-and-sent submission and a honeypot hit SHALL both answer `303` to `/thank-you`; a failed submission SHALL answer `303` to `/contact?error=1`, which SHALL show a friendly message. The app SHALL NOT ship a static `public/thank-you` page (it would redirect `/thank-you` to `/thank-you/`) and the route SHALL NOT export a POST action that reports success without sending the submission.
 
-#### Scenario: Form submission reaches the hosting integration
+#### Scenario: Form submission reaches the Worker
 
-- **WHEN** a visitor submits the form on the Netlify deployment
-- **THEN** Netlify SHALL process the named form and direct the visitor to `/thank-you`; an app-only local preview does not emulate that processing
+- **WHEN** a visitor submits the form and Turnstile verification and email delivery succeed
+- **THEN** the Worker SHALL respond `303` to `/thank-you` and the visitor SHALL see the confirmation page
+
+#### Scenario: Submission fails
+
+- **WHEN** validation, Turnstile verification or email delivery fails
+- **THEN** the Worker SHALL respond `303` to `/contact?error=1` and the contact page SHALL explain that the message could not be sent
 
 ### Requirement: Confirmation UI reassures the visitor
 
@@ -24,7 +29,7 @@ The page SHALL render concise confirmation messaging and a link back to the home
 
 ### Requirement: Thank-you metadata is non-indexed
 
-Both the static page and app route SHALL include a title, description, production canonical URL, and `robots` with `noindex, nofollow` so confirmation pages are not intended for search indexing.
+The route SHALL include a title, description, production canonical URL, and `robots` with `noindex, nofollow` so confirmation pages are not intended for search indexing.
 
 #### Scenario: Search engine policy
 

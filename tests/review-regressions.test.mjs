@@ -105,7 +105,7 @@ test("successful board archive queries preserve records, empty states, and their
 
 test("project social metadata keeps its CMS photo and uses the serving site's artwork only as a fallback", () => {
   const route = projectRoute(async () => ({ items: [] }));
-  for (const siteOrigin of ["https://develop--rotaryzcwest.netlify.app", "https://rotaryzcwest.org"]) {
+  for (const siteOrigin of ["https://rotaryzcwest.club.workers.dev", "https://rotaryzcwest.org"]) {
     for (const headerImage of [null, { url: "https://images.ctfassets.net/space/project/header.jpg" }]) {
       const metadata = route.meta({
         data: { project: { title: "Clean Water", slug: "/service-projects/clean-water", shortDescription: "Water supply project", headerImage } },

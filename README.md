@@ -11,7 +11,7 @@ A modern, production-ready website for the Rotary Club of Zamboanga City West bu
 - 🔒 TypeScript by default
 - 🎨 **Chakra UI** for modern, accessible components
 - 📖 [React Router docs](https://reactrouter.com/)
-- 💻 Configured for deployment to Netlify
+- 💻 Configured for deployment to Cloudflare Workers
 - 🎨 **Dynamic Content Management** with Contentful CMS
 - 📝 **Rich Text Support** for project descriptions
 - 🖼️ **Image Management** through Contentful
@@ -169,26 +169,31 @@ npm run build
 
 ## Previewing a Production build
 
-To preview a production build locally, use the [Netlify CLI](https://cli.netlify.com):
+Build, then run the built Worker locally (needs Node >= 22.19):
 
 ```bash
-npx netlify-cli serve
+npm run build
+npx wrangler dev
 ```
 
 ## Deployment
 
-This template is preconfigured for deployment to Netlify.
+The site runs as a Cloudflare Worker (SSR via `workers/app.ts`, static files from `build/client`). The Worker name is `rotaryzcwest`; config lives in `wrangler.jsonc`.
 
-Follow <https://docs.netlify.com/welcome/add-new-site/> to add this project as a site
-in your Netlify account.
+### Cloudflare deployment & cutover
 
-### Environment Variables for Production
+- **Workers Builds:** connect the repo, build command `npm run check && npm run build`, deploy command `npx wrangler deploy` (use `npx wrangler versions upload` for non-production branches). Production branch is `main`; enable **Preview Builds** for other branches. Node >= 22.19 is required (set the `NODE_VERSION` build variable to `22` if the Workers Builds default is older).
+- **Production vs preview:** `vite.config.ts` reads `WORKERS_CI_BRANCH`. Only a build whose branch is `develop` enables service-project draft preview (noindex, no sitemap). Anything else, including local builds, is production behavior. Version-URL previews share the production secrets and variables.
+- **Build variables** (Workers Builds > Settings > Build > Variables; `VITE_*` values are inlined at build time): `VITE_CONTENTFUL_SPACE_ID`, `VITE_CONTENTFUL_ACCESS_TOKEN`, `VITE_CONTENTFUL_ENVIRONMENT`, `VITE_SITE_URL`, `VITE_SITE_NAME`, `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`, `VITE_TURNSTILE_SITE_KEY`.
+- **Runtime secrets:** `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, and `CONTENTFUL_PREVIEW_ACCESS_TOKEN` (draft preview only; read through `process.env`, which needs the `nodejs_compat` flag already set in `wrangler.jsonc`).
+- **Runtime variables:** `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, optional `ALLOWED_HOSTNAMES` (comma-separated Turnstile hostnames).
+- **Contact form:** `POST /api/contact` verifies Turnstile, then sends one Resend email. Add every hostname that serves the form (rotaryzcwest.org and any `*.workers.dev` preview host) to the Turnstile widget. Verify the Resend sender domain (DKIM/SPF records) in DNS before cutover. Rate limiting uses the `CONTACT_LIMITER` binding (5 per minute per IP).
+- **Cutover:** export the existing Netlify Forms submissions before decommissioning Netlify. Attaching `rotaryzcwest.org` as a custom domain is a separate manual step (the domain is still on Netlify DNS).
+- **Workers Free:** the 10 ms CPU limit per request is the risk for SSR pages; use Workers Paid if renders exceed it.
 
-Make sure to set the following environment variables in your Netlify deployment:
+### Local variables for the Worker
 
-- `CONTENTFUL_SPACE_ID`
-- `CONTENTFUL_ACCESS_TOKEN`
-- `CONTENTFUL_ENVIRONMENT`
+For `wrangler dev`, put `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL` in an untracked `.dev.vars`.
 
 ## Performance Optimization
 
@@ -298,7 +303,7 @@ This template uses [Chakra UI](https://chakra-ui.com/) for component styling wit
 
 ## See also
 
-[Guide: how to deploy a React Router 7 site to Netlify](https://developers.netlify.com/guides/how-to-deploy-a-react-router-7-site-to-netlify/)
+[Guide: React Router on Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/react-router/)
 
 ---
 

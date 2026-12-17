@@ -1,11 +1,13 @@
 import { Box, Button, Flex, Heading, Input, Link, Stack, Text, Textarea } from "@chakra-ui/react";
 import { ArrowRight } from "lucide-react";
 import type { ContactInfo, MeetingInfo } from "~/lib/contentful-types";
+import { TurnstileWidget } from "../ui/TurnstileWidget";
 
 type ContactSectionProps = {
   meetingInfo: MeetingInfo;
   contactInfo: ContactInfo;
   headingAs?: "h1" | "h2";
+  failed?: boolean;
 };
 
 const labelStyle = {
@@ -18,7 +20,7 @@ const labelStyle = {
   textTransform: "uppercase" as const,
 };
 
-export function ContactSection({ meetingInfo, contactInfo, headingAs = "h2" }: ContactSectionProps): React.JSX.Element {
+export function ContactSection({ meetingInfo, contactInfo, headingAs = "h2", failed = false }: ContactSectionProps): React.JSX.Element {
   const formHeadingAs = headingAs === "h1" ? "h2" : "h3";
 
   return (
@@ -89,10 +91,15 @@ export function ContactSection({ meetingInfo, contactInfo, headingAs = "h2" }: C
               Write to the club.
             </Heading>
 
-            <form name="contact" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" action="/thank-you">
-              <input type="hidden" name="form-name" value="contact" />
+            {failed && (
+              <Box role="alert" mb={6} p={4} bg="red.50" border="1px solid" borderColor="red.300" color="red.800">
+                Your message could not be sent. Please check the fields, complete the verification, and try again, or write to us directly.
+              </Box>
+            )}
+
+            <form name="contact" method="POST" action="/api/contact">
               <Box display="none">
-                <label>Do not fill this in: <input name="bot-field" /></label>
+                <label>Do not fill this in: <input name="bot-field" tabIndex={-1} autoComplete="off" /></label>
               </Box>
 
               <Stack gap={6}>
@@ -110,6 +117,7 @@ export function ContactSection({ meetingInfo, contactInfo, headingAs = "h2" }: C
                   <label htmlFor="contact-message" style={labelStyle}>What would you like to discuss?</label>
                   <Textarea id="contact-message" name="message" bg="white" border="1px solid" borderColor="#b9b7b0" rows={8} p={4} resize="vertical" required />
                 </Box>
+                <TurnstileWidget />
                 <Button type="submit" bg="#0067c8" color="white" h="58px" px={7} w="full" display="inline-flex" justifyContent="space-between" _hover={{ bg: "brand.700" }}>
                   Send your inquiry <ArrowRight size={19} aria-hidden="true" />
                 </Button>
