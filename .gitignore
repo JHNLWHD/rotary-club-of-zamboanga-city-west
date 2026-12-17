@@ -13,3 +13,8 @@
 # Keep local agent artifacts private; share repository skills only.
 /.agents/*
 !/.agents/skills/
+
+# Local Cloudflare/Wrangler state and local Worker variables
+.wrangler
+.dev.vars
+.dev.vars.*

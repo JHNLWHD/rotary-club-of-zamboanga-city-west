@@ -25,25 +25,24 @@ function load(path, imports, env = {}, preview = false) {
   return exports;
 }
 
-test('only the develop branch-deploy build enables draft preview', () => {
+test('only a Workers Builds develop-branch build enables draft preview', () => {
   const plugin = { default: () => ({}) };
   const imports = {
     vite: { defineConfig: (config) => config },
+    '@cloudflare/vite-plugin': { cloudflare: () => ({}) },
     '@react-router/dev/vite': { reactRouter: () => ({}) },
     autoprefixer: plugin,
     tailwindcss: plugin,
     'vite-tsconfig-paths': plugin,
-    '@netlify/vite-plugin-react-router': plugin,
   };
-  for (const [context, branch, expected] of [
-    ['branch-deploy', 'develop', true],
-    ['production', 'develop', false],
-    ['production', 'main', false],
-    ['branch-deploy', 'main', false],
-    ['deploy-preview', 'develop', false],
-    [undefined, undefined, false],
+  for (const [branch, expected] of [
+    ['develop', true],
+    ['main', false],
+    ['feature/develop', false],
+    ['', false],
+    [undefined, false],
   ]) {
-    const config = load('../vite.config.ts', imports, { CONTEXT: context, BRANCH: branch }).default;
+    const config = load('../vite.config.ts', imports, { WORKERS_CI_BRANCH: branch }).default;
     assert.equal(JSON.parse(config.define['import.meta.env.VITE_SERVICE_PROJECT_DRAFT_PREVIEW']), String(expected));
   }
 });

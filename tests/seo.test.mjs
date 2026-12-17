@@ -46,7 +46,7 @@ test("shared social images follow the request origin across routes, including wh
   const routes = ["home_", "_index", "about.history", "about.leadership", "about.calendar", "about.board-resolutions",
     "about.foundation-giving", "contact", "new-generation.interact-zamboanga-city-west", "new-generation.rotaract-southern-city-colleges"]
     .map((path) => [path, load(`../app/routes/${path}.tsx`, routeImports)]);
-  for (const origin of ["https://develop--rotaryzcwest.netlify.app", "https://deploy-preview-8--rotaryzcwest.netlify.app", "https://rotaryzcwest.org"]) {
+  for (const origin of ["https://rotaryzcwest.club.workers.dev", "https://abcd1234-rotaryzcwest.club.workers.dev", "https://rotaryzcwest.org"]) {
     for (const outcome of ["success", "empty", "failure"]) {
       const root = load("../app/root.tsx", { ...rootImports, "./lib/contentful-api": {
         fetchHomepageContactSection: async () => {
@@ -151,7 +151,7 @@ for (const [path, field, fetchName] of [
       "../components/ui/PageHero": {}, "../components/ui/ProjectCard": {},
       "../styles/react-pdf.css": {},
     });
-    for (const origin of ["https://develop--rotaryzcwest.netlify.app", "https://deploy-preview-8--rotaryzcwest.netlify.app", "https://rotaryzcwest.org"]) {
+    for (const origin of ["https://rotaryzcwest.club.workers.dev", "https://abcd1234-rotaryzcwest.club.workers.dev", "https://rotaryzcwest.org"]) {
       const data = await route.loader({ request: { url: `${origin}/${path}` } });
       assert.equal(data[field].length, 0);
       const meta = route.meta({ data });
