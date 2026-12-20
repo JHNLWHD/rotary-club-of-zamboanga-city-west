@@ -15,7 +15,7 @@ import { GlobalLayout } from "./components/ui/GlobalLayout";
 import { fetchHomepageContactSection } from "./lib/contentful-api";
 import type { ContactInfo, MeetingInfo } from "./lib/contentful-types";
 import { Toaster } from "sonner";
-import { defaultSocialImage } from "~/lib/social-image";
+import { defaultSocialImage, SITE_ORIGIN } from "~/lib/social-image";
 
 type LoaderData = {
   siteOrigin: string;
@@ -30,8 +30,8 @@ export const headers: Route.HeadersFunction | undefined =
     ? () => ({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' })
     : undefined;
 
-export async function loader({ request }: Route.LoaderArgs): Promise<LoaderData> {
-  const siteOrigin = new URL(request.url).origin;
+export async function loader(): Promise<LoaderData> {
+  const siteOrigin = SITE_ORIGIN;
   try {
     const contactSection = await fetchHomepageContactSection();
     

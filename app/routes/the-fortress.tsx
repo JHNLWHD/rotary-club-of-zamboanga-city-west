@@ -1,4 +1,4 @@
-import { defaultSocialImage } from "~/lib/social-image";
+import { defaultSocialImage, SITE_ORIGIN } from "~/lib/social-image";
 import { Box, Button, Container, Dialog, Flex, Heading, Link, Portal, SimpleGrid, Text } from "@chakra-ui/react";
 import { lazy, Suspense, useRef, useState } from "react";
 import { useLoaderData } from "react-router";
@@ -34,8 +34,8 @@ const PdfReader = lazy(() => import("react-pdf").then(({ Document, Page, pdfjs }
   },
 })));
 
-export async function loader({ request }: Route.LoaderArgs) {
-  const socialImage = new URL('/og/the-fortress-redesign.jpg', request.url).href;
+export async function loader() {
+  const socialImage = new URL('/og/the-fortress-redesign.jpg', SITE_ORIGIN).href;
   try {
     return { fortressIssues: await fetchTheFortress() || [], socialImage };
   } catch (error) {
