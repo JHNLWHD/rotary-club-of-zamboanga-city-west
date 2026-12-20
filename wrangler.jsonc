@@ -8,8 +8,18 @@
   "observability": { "enabled": true },
   // Keep vars set in the dashboard (CONTACT_*_EMAIL, ALLOWED_HOSTNAMES); otherwise each deploy wipes them.
   "keep_vars": true,
-  // assets.directory (build/client) is filled in by @cloudflare/vite-plugin.
-  "assets": {},
+  // Serve only on the custom domain: the *.workers.dev copy would be a second, indexable host.
+  "workers_dev": false,
+  // Required by Workers Builds (`wrangler preview`) for non-production branch builds.
+  "previews": {},
+  // assets.directory (build/client) is filled in by @cloudflare/vite-plugin. The build prerenders
+  // every page, so the assets layer answers them (and 404.html for unknown URLs) and the Worker
+  // only runs for the contact form.
+  "assets": {
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
   // Runtime secrets (never in this file): TURNSTILE_SECRET_KEY, RESEND_API_KEY,
   // CONTENTFUL_PREVIEW_ACCESS_TOKEN (draft preview only).
   // CONTACT_TO_EMAIL / CONTACT_FROM_EMAIL are set in the dashboard (Settings > Variables

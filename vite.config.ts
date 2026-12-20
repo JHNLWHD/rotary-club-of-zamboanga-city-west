@@ -17,5 +17,18 @@ export default defineConfig({
       plugins: [tailwindcss, autoprefixer],
     },
   },
-  plugins: [cloudflare({ viteEnvironment: { name: "ssr" } }), reactRouter(), tsconfigPaths()],
+  plugins: [
+    // Prerendering runs the server build in Node, and React Router cannot find a server build
+    // whose chunk is shared with these dynamic imports. They only run in the browser.
+    {
+      name: "ssr-client-only-stubs",
+      enforce: "pre",
+      applyToEnvironment: (environment) => environment.name === "ssr",
+      resolveId: (id) => (id === "posthog-js" || id === "react-pdf" ? "\0client-only-stub" : null),
+      load: (id) => (id === "\0client-only-stub" ? "export default {};" : null),
+    },
+    cloudflare({ viteEnvironment: { name: "ssr" } }),
+    reactRouter(),
+    tsconfigPaths(),
+  ],
 });
