@@ -39,6 +39,7 @@ export async function loader() {
   try {
     return { fortressIssues: await fetchTheFortress() || [], socialImage };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error("Error loading fortress data on server:", error);
     return { fortressIssues: [], socialImage };
   }

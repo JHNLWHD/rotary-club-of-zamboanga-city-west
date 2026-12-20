@@ -20,8 +20,8 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
-  // Runtime secrets (never in this file): TURNSTILE_SECRET_KEY, RESEND_API_KEY,
-  // CONTENTFUL_PREVIEW_ACCESS_TOKEN (draft preview only).
+  // Runtime secrets (never in this file): TURNSTILE_SECRET_KEY, RESEND_API_KEY.
+  // CONTENTFUL_PREVIEW_ACCESS_TOKEN is a Workers Builds build variable (develop draft build only).
   // CONTACT_TO_EMAIL / CONTACT_FROM_EMAIL are set in the dashboard (Settings > Variables
   // and Secrets) or in an untracked .dev.vars; ALLOWED_HOSTNAMES is optional.
   // Per-IP limit on POST /api/contact (5 per minute). namespace_id is an arbitrary

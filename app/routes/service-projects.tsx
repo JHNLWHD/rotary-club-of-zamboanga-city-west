@@ -31,6 +31,7 @@ export async function loader() {
       socialImage: new URL('/og/service-projects-redesign.jpg', SITE_ORIGIN).href,
     };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error loading projects data on server:', error);
     return data({
       projects: [],

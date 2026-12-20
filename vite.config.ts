@@ -8,6 +8,9 @@ import tsconfigPaths from "vite-tsconfig-paths";
 // Workers Builds sets WORKERS_CI_BRANCH; locally it is unset, so only the develop branch build is a draft preview.
 export default defineConfig({
   define: {
+    // Workers Builds only: every `if (globalThis.__STRICT_CONTENT__) throw error` in a Contentful catch block
+    // fails the build instead of baking an empty page into the deploy. Unset locally and in tests.
+    'globalThis.__STRICT_CONTENT__': JSON.stringify(Boolean(process.env.WORKERS_CI)),
     'import.meta.env.VITE_SERVICE_PROJECT_DRAFT_PREVIEW': JSON.stringify(
       process.env.WORKERS_CI_BRANCH === 'develop' ? 'true' : 'false',
     ),

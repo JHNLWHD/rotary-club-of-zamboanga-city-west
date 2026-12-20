@@ -102,6 +102,7 @@ export async function fetchHomepageHeroSection(): Promise<HomepageHero | null> {
       carouselImages: heroFields.carouselImages?.map((image) => buildContentfulAssetMetadata(image)) || [],
     };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching homepage hero section:', error);
     return null;
   }
@@ -130,6 +131,7 @@ export async function fetchHomepageStatisticsSection(): Promise<StatItem[] | nul
 
     return processedStatItems;
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching homepage statistics section:', error);
     return null;
   }
@@ -161,6 +163,7 @@ export async function fetchHomepageServiceAreasSection(): Promise<ServiceArea[] 
 
     return processedServiceAreas;
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching homepage service areas section:', error);
     return null;
   }
@@ -181,6 +184,7 @@ export async function fetchLatestProjectHighlights(): Promise<Project[] | null> 
 
     return contentfulResponse.items.map(normalizeProject);
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching latest project highlights:', error);
     return [];
   }
@@ -211,6 +215,7 @@ export async function fetchFeaturedEvents(): Promise<Event[] | null> {
 
     return processedEvents;
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching featured events:', error);
     return [];
   }
@@ -240,6 +245,7 @@ export async function fetchFeaturedOfficers(): Promise<Officer[] | null> {
 
     return processedOfficers;
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching featured officers:', error);
     return [];
   }
@@ -268,6 +274,7 @@ export async function fetchOfficersByType(type: 'Executive' | 'Director' | 'Advi
 
     return processedOfficers;
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error(`Error fetching ${type} officers:`, error);
     return null;
   }
@@ -296,6 +303,7 @@ export async function fetchRotaryAnnsByType(type: 'Executive' | 'Director'): Pro
 
     return processedRotaryAnns;
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error(`Error fetching ${type} Rotary Anns:`, error);
     return [];
   }
@@ -319,6 +327,7 @@ export async function fetchAllOfficers(): Promise<{
       advisers: advisers || []
     };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching all officers:', error);
     return null;
   }
@@ -350,6 +359,7 @@ export async function fetchAllRotaryAnns(): Promise<{ executives: RotaryAnns[], 
 
     return { executives, directors };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching Rotary Anns:', error);
     return { executives: [], directors: [] };
   }
@@ -384,6 +394,7 @@ export async function fetchFoundationGiving(): Promise<FoundationGiving[]> {
     // Sort by startYear to ensure chronological order
     return foundationGiving.sort((a, b) => a.startYear - b.startYear);
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching Foundation Giving data:', error);
     return [];
   }
@@ -404,6 +415,7 @@ export async function fetchHomepageContactSection(): Promise<HomepageContact | n
     const contactEntry = contentfulResponse.items[0];
     return extractContentfulEntryFields<HomepageContact>(contactEntry);
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching homepage contact section:', error);
     return null;
   }
@@ -423,6 +435,7 @@ export async function fetchAllProjects(): Promise<Project[]> {
 
     return contentfulResponse.items.map(normalizeProject);
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching all projects:', error);
     throw error;
   }
@@ -449,6 +462,7 @@ export async function fetchAllEvents(): Promise<Event[] | null> {
       };
     });
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching all events:', error);
     return [];
   }
@@ -471,6 +485,7 @@ export async function fetchProjectBySlug(slug: string): Promise<Project | null> 
     console.log(processedProject);
     return processedProject;
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching project by slug:', error);
     throw error;
   }
@@ -493,6 +508,7 @@ export async function fetchAllHomepageSections() {
 
     return result;
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching all homepage sections:', error);
     return null;
   }
@@ -527,6 +543,7 @@ export async function fetchRotaractClubOfSouthernCityColleges(): Promise<Rotarac
       clubLeadership: processedClubLeadership,
     };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching Rotaract Club of Southern City Colleges:', error);
     return null;
   }
@@ -561,6 +578,7 @@ export async function fetchInteractClubOfZamboangaCityWest(): Promise<InteractCl
       clubLeadership: processedClubLeadership,
     };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching Interact Club of Zamboanga City West:', error);
     return null;
   }
@@ -588,6 +606,7 @@ export async function fetchBoardResolutions(): Promise<BoardResolution[]> {
 
     return boardResolutions;
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching board resolutions:', error);
     throw error;
   }
@@ -616,6 +635,7 @@ export async function fetchTheFortress(): Promise<FortressIssue[]> {
 
     return processedIssues;
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error fetching The Fortress:', error);
     return [];
   }

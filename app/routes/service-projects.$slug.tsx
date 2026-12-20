@@ -56,7 +56,7 @@ export async function loader({ params }: Route.LoaderArgs) {
   try {
     const [project, allProjects] = await Promise.all([
       fetchProjectBySlug(slug),
-      fetchAllProjects().catch(() => [])
+      fetchAllProjects().catch((error) => { if (globalThis.__STRICT_CONTENT__) throw error; return []; })
     ]);
 
     if (!project) {
@@ -73,6 +73,7 @@ export async function loader({ params }: Route.LoaderArgs) {
       relatedProjects,
     };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error loading project data on server:', error);
     return data({
       project: null,

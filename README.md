@@ -26,7 +26,7 @@ Every content page is prerendered at build time and served as static HTML; the o
 - **Prerendered pages** - `react-router build` fetches Contentful, renders every route (including each `/service-projects/<slug>`, `robots.txt`, `sitemap.xml` and `404.html`) and writes the HTML to `build/client`. The Workers assets layer serves it without starting the Worker.
 - **Loader-based data fetching** - Loaders still fetch from Contentful, but at build time, not per visit.
 - **Worker** - `workers/app.ts` only runs for `/api/*` (`POST /api/contact`). `ssr: true` stays on so that dynamic routes keep working.
-- **Fallback content system** - Loaders degrade to fallback content when Contentful fails. At build time that fallback gets baked into the page, so check the build log if a page looks empty.
+- **Fallback content system** - Loaders degrade to fallback content when Contentful fails locally. On Workers Builds (`WORKERS_CI` set) a failed Contentful fetch fails the build instead, so an outage cannot bake empty pages into a deploy; the previous deploy stays live.
 
 ## Contentful Integration
 
@@ -232,7 +232,7 @@ Prerendering keeps page views off the Worker, which matters on the Free plan's 1
 
 - **Fast Time to First Byte (TTFB)** - Complete HTML is served as a static asset
 - **SEO Optimized** - Full content available to crawlers
-- **No Hydration Overhead** - Eliminates client-side JavaScript complexity
+- **Prerendered pages** - Static HTML served from Workers assets, hydrated in the browser
 - **Reduced Bundle Size** - Minimal client-side JavaScript
 
 ### Image Optimization

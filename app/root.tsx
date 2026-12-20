@@ -47,6 +47,7 @@ export async function loader(): Promise<LoaderData> {
     
     return { siteOrigin, contactData: undefined };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error loading contact data in root:', error);
     return { siteOrigin, contactData: undefined };
   }

@@ -53,6 +53,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       annsRotaryYear: getRosterRotaryYear([...rotaryAnns.executives, ...rotaryAnns.directors]),
     };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error loading leadership data on server:', error);
     return {
       officerRotaryYear: null,

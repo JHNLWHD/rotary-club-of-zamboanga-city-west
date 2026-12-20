@@ -26,6 +26,7 @@ export async function loader() {
       unavailable: false,
     };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error loading board resolutions:', error);
     return data({
       boardResolutions: [],
