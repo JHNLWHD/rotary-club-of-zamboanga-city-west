@@ -59,6 +59,7 @@ export async function loader() {
     const foundationGiving = await fetchFoundationGiving();
     return { foundationGiving };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error("Error loading foundation giving data:", error);
     return { foundationGiving: [] };
   }

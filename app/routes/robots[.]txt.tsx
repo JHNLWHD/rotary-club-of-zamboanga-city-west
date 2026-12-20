@@ -11,7 +11,6 @@ Sitemap: ${siteUrl}/sitemap.xml
 
 # Block access to admin/development paths if any
 Disallow: /admin/
-Disallow: /.netlify/
 Disallow: /api/
 
 # Allow search engine crawling of all content

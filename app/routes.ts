@@ -18,5 +18,6 @@ export default [
   route("new-generation/interact-zamboanga-city-west", "routes/new-generation.interact-zamboanga-city-west.tsx"),
   route("sitemap.xml", "routes/sitemap[.]xml.tsx"),
   route("robots.txt", "routes/robots[.]txt.tsx"),
+  route("404", "routes/not-found.tsx"),
   route("*", "routes/$.tsx"),
 ] satisfies RouteConfig;

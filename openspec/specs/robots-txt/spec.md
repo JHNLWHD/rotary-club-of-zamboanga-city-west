@@ -24,7 +24,7 @@ The robots content SHALL include a `Sitemap:` line pointing at `https://rotaryzc
 
 ### Requirement: Policy balances crawl access and protected prefixes
 
-The file SHALL `Allow` public marketing content (including service projects, about, new-generation, contact, donate, fortress paths as implemented) and SHALL `Disallow` administrative or infrastructure paths such as `/admin/`, `/.netlify/`, and `/api/` to reduce accidental exposure.
+The file SHALL `Allow` public marketing content (including service projects, about, new-generation, contact, donate, fortress paths as implemented) and SHALL `Disallow` administrative or infrastructure paths such as `/admin/` and `/api/` to reduce accidental exposure.
 
 #### Scenario: Sensitive paths
 

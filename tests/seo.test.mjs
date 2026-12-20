@@ -23,7 +23,7 @@ function load(path, imports = {}) {
   return exports;
 }
 
-test("shared social images follow the request origin across routes, including when contact data is unavailable", async () => {
+test("shared social images always use the production origin (pages are prerendered), including when contact data is unavailable", async () => {
   const rootImports = {
     "./app.css?url": {},
     "./components/ui/Provider": {},
@@ -46,7 +46,7 @@ test("shared social images follow the request origin across routes, including wh
   const routes = ["home_", "_index", "about.history", "about.leadership", "about.calendar", "about.board-resolutions",
     "about.foundation-giving", "contact", "new-generation.interact-zamboanga-city-west", "new-generation.rotaract-southern-city-colleges"]
     .map((path) => [path, load(`../app/routes/${path}.tsx`, routeImports)]);
-  for (const origin of ["https://develop--rotaryzcwest.netlify.app", "https://deploy-preview-8--rotaryzcwest.netlify.app", "https://rotaryzcwest.org"]) {
+  for (const origin of ["https://rotaryzcwest.club.workers.dev", "https://abcd1234-rotaryzcwest.club.workers.dev", "https://rotaryzcwest.org"]) {
     for (const outcome of ["success", "empty", "failure"]) {
       const root = load("../app/root.tsx", { ...rootImports, "./lib/contentful-api": {
         fetchHomepageContactSection: async () => {
@@ -59,9 +59,9 @@ test("shared social images follow the request origin across routes, including wh
       for (const [path, route] of [["root", root], ...routes]) {
         const metadata = route.meta({ data: path === "root" ? data : undefined, matches });
         assert.equal(metadata.find((tag) => tag.property === "og:image").content,
-          `${origin}/og-image.jpg?v=redesign-2026`, `${path}, ${origin}, ${outcome}`);
+          "https://rotaryzcwest.org/og-image.jpg?v=redesign-2026", `${path}, ${origin}, ${outcome}`);
         const twitter = metadata.find((tag) => tag.name === "twitter:image");
-        if (twitter) assert.equal(twitter.content, `${origin}/og-image.jpg?v=redesign-2026`);
+        if (twitter) assert.equal(twitter.content, "https://rotaryzcwest.org/og-image.jpg?v=redesign-2026");
         const canonical = metadata.find((tag) => tag.rel === "canonical");
         if (canonical) assert.equal(new URL(canonical.href).origin, "https://rotaryzcwest.org");
       }
@@ -145,18 +145,18 @@ for (const [path, field, fetchName] of [
   ["the-fortress", "fortressIssues", "fetchTheFortress"],
   ["service-projects", "projects", "fetchAllProjects"],
 ]) {
-  test(`${path} social image follows the serving origin while its canonical stays on the public site`, async () => {
+  test(`${path} social image and canonical stay on the public site whatever origin renders the page`, async () => {
     const route = load(`../app/routes/${path}.tsx`, {
       "../lib/contentful-api": { [fetchName]: async () => [] },
       "../components/ui/PageHero": {}, "../components/ui/ProjectCard": {},
       "../styles/react-pdf.css": {},
     });
-    for (const origin of ["https://develop--rotaryzcwest.netlify.app", "https://deploy-preview-8--rotaryzcwest.netlify.app", "https://rotaryzcwest.org"]) {
+    for (const origin of ["https://rotaryzcwest.club.workers.dev", "https://abcd1234-rotaryzcwest.club.workers.dev", "https://rotaryzcwest.org"]) {
       const data = await route.loader({ request: { url: `${origin}/${path}` } });
       assert.equal(data[field].length, 0);
       const meta = route.meta({ data });
       for (const tag of ["og:image", "twitter:image"]) {
-        assert.equal(meta.find((item) => item.property === tag || item.name === tag).content, `${origin}/og/${path}-redesign.jpg`);
+        assert.equal(meta.find((item) => item.property === tag || item.name === tag).content, `https://rotaryzcwest.org/og/${path}-redesign.jpg`);
       }
       assert.equal(meta.find((item) => item.rel === "canonical").href, `https://rotaryzcwest.org/${path}`);
     }

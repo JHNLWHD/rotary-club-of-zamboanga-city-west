@@ -46,6 +46,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     const serverHomepageData = await fetchAllHomepageSections();
     return { homepageData: serverHomepageData || null };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error("Error loading homepage data on server:", error);
     return { homepageData: null };
   }

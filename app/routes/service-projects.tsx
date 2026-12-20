@@ -1,4 +1,4 @@
-import { defaultSocialImage } from "~/lib/social-image";
+import { defaultSocialImage, SITE_ORIGIN } from "~/lib/social-image";
 import {
   Box,
   Heading,
@@ -23,14 +23,15 @@ type LoaderData = {
   socialImage?: string;
 };
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader() {
   try {
     const allProjects = await fetchAllProjects();
     return { 
       projects: allProjects,
-      socialImage: new URL('/og/service-projects-redesign.jpg', request.url).href,
+      socialImage: new URL('/og/service-projects-redesign.jpg', SITE_ORIGIN).href,
     };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error('Error loading projects data on server:', error);
     return data({
       projects: [],

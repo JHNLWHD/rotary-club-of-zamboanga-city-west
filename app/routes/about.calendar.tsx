@@ -34,6 +34,7 @@ export async function loader(): Promise<LoaderData> {
         .sort((a, b) => Date.parse(b.date) - Date.parse(a.date)),
     };
   } catch (error) {
+    if (globalThis.__STRICT_CONTENT__) throw error;
     console.error("Error loading events data on server:", error);
     return { upcomingEvents: [], pastEvents: [] };
   }

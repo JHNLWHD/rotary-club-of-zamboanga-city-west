@@ -1,0 +1,10 @@
+# Hashed build output never changes.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Same cache lifetimes the robots.txt and sitemap.xml routes set when SSR served them.
+/robots.txt
+  Cache-Control: public, max-age=86400
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600
