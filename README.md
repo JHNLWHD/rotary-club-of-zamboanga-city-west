@@ -4,10 +4,10 @@ A modern, production-ready website for the Rotary Club of Zamboanga City West bu
 
 ## Features
 
-- 🚀 **Pure Server-side rendering** with React Router 7 - No hydration issues
+- 🚀 **Prerendered pages** with React Router 7, served as static assets from Cloudflare
 - ⚡️ Hot Module Replacement (HMR) for development
 - 📦 Asset bundling and optimization
-- 🔄 **Loader-based data fetching** for optimal SSR performance
+- 🔄 **Loader-based data fetching** for fast prerendered pages
 - 🔒 TypeScript by default
 - 🎨 **Chakra UI** for modern, accessible components
 - 📖 [React Router docs](https://reactrouter.com/)
@@ -15,18 +15,18 @@ A modern, production-ready website for the Rotary Club of Zamboanga City West bu
 - 🎨 **Dynamic Content Management** with Contentful CMS
 - 📝 **Rich Text Support** for project descriptions
 - 🖼️ **Image Management** through Contentful
-- ⚡ **Performance Optimization** with pure SSR
+- ⚡ **Performance Optimization** with prerendered static pages
 - 🔄 **Fallback System** for offline content
 - 🛡️ **Type Safety** for all content models
 
 ## Architecture
 
-This website uses a **pure SSR approach** for optimal performance and SEO:
+Every content page is prerendered at build time and served as static HTML; the only code that runs per request is the contact form endpoint:
 
-- **No client-side hydration** - Eliminates hydration mismatches
-- **Loader-based data fetching** - Data is fetched on the server before rendering
-- **Fallback content system** - Graceful degradation when Contentful is unavailable
-- **Static-first rendering** - Fast initial page loads with full content
+- **Prerendered pages** - `react-router build` fetches Contentful, renders every route (including each `/service-projects/<slug>`, `robots.txt`, `sitemap.xml` and `404.html`) and writes the HTML to `build/client`. The Workers assets layer serves it without starting the Worker.
+- **Loader-based data fetching** - Loaders still fetch from Contentful, but at build time, not per visit.
+- **Worker** - `workers/app.ts` only runs for `/api/*` (`POST /api/contact`). `ssr: true` stays on so that dynamic routes keep working.
+- **Fallback content system** - Loaders degrade to fallback content when Contentful fails. At build time that fallback gets baked into the page, so check the build log if a page looks empty.
 
 ## Contentful Integration
 
@@ -47,7 +47,7 @@ The homepage uses a flexible content model system with individual content types 
 
 ### Data Fetching Strategy
 
-The website uses React Router 7's loader pattern for optimal SSR:
+The website uses React Router 7's loader pattern; loaders run at build time (prerender):
 
 ```typescript
 // Server-side data fetching in route loaders
@@ -56,7 +56,7 @@ export async function loader() {
   return { homepageData };
 }
 
-// Pure SSR component rendering
+// Component rendering
 export default function Homepage() {
   const { homepageData } = useLoaderData();
   return <div>{/* Render with server data */}</div>;
@@ -66,6 +66,7 @@ export default function Homepage() {
 ### Rich Text Support
 
 Project descriptions support rich text formatting including:
+
 - Headings (H1-H6)
 - Paragraphs with proper spacing
 - Lists (ordered and unordered)
@@ -76,6 +77,7 @@ Project descriptions support rich text formatting including:
 ### Icon System
 
 Flexible icon mapping system supporting:
+
 - **Stats Icons**: Users, Target, DollarSign, Clock
 - **Service Icons**: Heart, BookOpen, Globe, Leaf, Shield, Award
 - **Contact Icons**: Calendar, MapPin, Phone, Mail
@@ -133,23 +135,23 @@ The website includes streamlined API functions for fetching content:
 
 ```typescript
 // Fetch all homepage sections in parallel
-fetchAllHomepageSections()
+fetchAllHomepageSections();
 
 // Individual section functions
-fetchHomepageHeroSection()
-fetchHomepageStatisticsSection()
-fetchHomepageServiceAreasSection()
-fetchHomepageProjectHighlightsSection()
-fetchHomepageEventsSection()
-fetchHomepageTeamSection()
-fetchHomepageContactSection()
-fetchHomepageFAQSection()
+fetchHomepageHeroSection();
+fetchHomepageStatisticsSection();
+fetchHomepageServiceAreasSection();
+fetchHomepageProjectHighlightsSection();
+fetchHomepageEventsSection();
+fetchHomepageTeamSection();
+fetchHomepageContactSection();
+fetchHomepageFAQSection();
 
 // Featured content functions (for dedicated pages)
-fetchFeaturedProjectHighlights()
-fetchFeaturedEvents()
-fetchFeaturedTeamMembers()
-fetchFeaturedFAQs()
+fetchFeaturedProjectHighlights();
+fetchFeaturedEvents();
+fetchFeaturedTeamMembers();
+fetchFeaturedFAQs();
 ```
 
 ### Key Benefits
@@ -169,7 +171,7 @@ npm run build
 
 ## Previewing a Production build
 
-Build, then run the built Worker locally (needs Node >= 22.19):
+Build (needs Node >= 22.19 and the Contentful variables in `.env`), then serve the built output with the same assets and Worker setup as production:
 
 ```bash
 npm run build
@@ -178,28 +180,57 @@ npx wrangler dev
 
 ## Deployment
 
-The site runs as a Cloudflare Worker (SSR via `workers/app.ts`, static files from `build/client`). The Worker name is `rotaryzcwest`; config lives in `wrangler.jsonc`.
+The site is a Cloudflare Worker with static assets (Worker name `rotaryzcwest`, config in `wrangler.jsonc`). `build/client` holds the prerendered pages and is served by the assets layer (`html_handling: drop-trailing-slash`, so `/about/history/` redirects to `/about/history`; unknown URLs get the generated `404.html` with HTTP 404). Only `/api/*` runs the Worker (`workers/app.ts`, `workers/contact.ts`).
 
-### Cloudflare deployment & cutover
+### Workers Builds
 
-- **Workers Builds:** connect the repo, build command `npm run check && npm run build`, deploy command `npx wrangler deploy` (use `npx wrangler versions upload` for non-production branches). Production branch is `main`; enable **Preview Builds** for other branches. Node >= 22.19 is required (set the `NODE_VERSION` build variable to `22` if the Workers Builds default is older).
-- **Production vs preview:** `vite.config.ts` reads `WORKERS_CI_BRANCH`. Only a build whose branch is `develop` enables service-project draft preview (noindex, no sitemap). Anything else, including local builds, is production behavior. Version-URL previews share the production secrets and variables.
-- **Build variables** (Workers Builds > Settings > Build > Variables; `VITE_*` values are inlined at build time): `VITE_CONTENTFUL_SPACE_ID`, `VITE_CONTENTFUL_ACCESS_TOKEN`, `VITE_CONTENTFUL_ENVIRONMENT`, `VITE_SITE_URL`, `VITE_SITE_NAME`, `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`, `VITE_TURNSTILE_SITE_KEY`.
-- **Runtime secrets:** `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, and `CONTENTFUL_PREVIEW_ACCESS_TOKEN` (draft preview only; read through `process.env`, which needs the `nodejs_compat` flag already set in `wrangler.jsonc`).
-- **Runtime variables:** `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, optional `ALLOWED_HOSTNAMES` (comma-separated Turnstile hostnames).
-- **Contact form:** `POST /api/contact` verifies Turnstile, then sends one Resend email. Add every hostname that serves the form (rotaryzcwest.org and any `*.workers.dev` preview host) to the Turnstile widget. Verify the Resend sender domain (DKIM/SPF records) in DNS before cutover. Rate limiting uses the `CONTACT_LIMITER` binding (5 per minute per IP).
-- **Cutover:** export the existing Netlify Forms submissions before decommissioning Netlify. Attaching `rotaryzcwest.org` as a custom domain is a separate manual step (the domain is still on Netlify DNS).
-- **Workers Free:** the 10 ms CPU limit per request is the risk for SSR pages; use Workers Paid if renders exceed it.
+Connect the repo, enable **Preview Builds**, and set:
 
-### Local variables for the Worker
+- Build command: `npm run check && npm run build`.
+- Deploy command (production branch `main`): `npx wrangler deploy`. Non-production branches deploy with `npx wrangler preview`, which needs the `"previews": {}` block that `wrangler.jsonc` already has.
+- Build variable `NODE_VERSION=22` (the build needs Node >= 22.19).
+- Package manager: Workers Builds picks it from the lockfile. Keep `package-lock.json` as the only lockfile; a second lockfile makes it run another package manager.
+- Build variables (Settings, Build, Variables and secrets). The prerender fetches Contentful during the build, so these must be set or the build fails. `VITE_*` values are inlined into the public bundle, so never put a secret in a `VITE_` variable:
+  - `VITE_CONTENTFUL_SPACE_ID`, `VITE_CONTENTFUL_ACCESS_TOKEN`, `VITE_CONTENTFUL_ENVIRONMENT`
+  - `VITE_SITE_URL`, `VITE_SITE_NAME`
+  - `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`
+  - `VITE_TURNSTILE_SITE_KEY`
+  - `CONTENTFUL_PREVIEW_ACCESS_TOKEN`, only for the `develop` draft preview (see below). Store it as a **secret** and keep it free of the `VITE_` prefix.
+- Production and preview builds have separate variable lists, and `VITE_*` values are baked in at build time, so a Worker runtime variable does not reach them. Copy the full list above to both. Each non-production branch also gets its own build trigger the first time it is pushed; if a branch build fails because the Contentful space or token is missing, add the variables to that branch's trigger (observed on the sibling Rotaract site, TODO: confirm here).
+- Draft preview: a build whose branch (`WORKERS_CI_BRANCH`) is `develop` prerenders service projects from the Contentful Preview API and marks the site `noindex, nofollow` and `Cache-Control: no-store` (a generated `_headers`; no sitemap). Every other build, including local ones, prerenders published content. Draft content is a snapshot taken at build time: rebuild `develop` to see later Contentful edits. Every `develop` build, including PR previews of `develop`, is a draft build.
 
-For `wrangler dev`, put `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL` in an untracked `.dev.vars`.
+### Content changes need a rebuild
+
+Pages are prerendered from Contentful at build time, so publishing in Contentful does not change the live site. Trigger a new Workers Builds deploy after publishing (push to `main`, retry the build in the dashboard, or a Contentful webhook calling a Workers Builds deploy hook). This repo does not set up such a webhook (TODO: confirm whether one exists). A project published after the last build has no page and returns the 404 page until the next build. The calendar's upcoming/past split and the footer year are also computed at build time, so a daily scheduled rebuild keeps them current (TODO: confirm whether one is set up). Social share images always point at `https://rotaryzcwest.org`, including on previews, because there is no request origin at build time.
+
+### Contact form
+
+`POST /api/contact` verifies Turnstile, then sends one Resend email. It is the only code that runs per request.
+
+- Worker secrets: `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`.
+- Worker variables: `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, and optional `ALLOWED_HOSTNAMES` (comma-separated, checked against the hostname Turnstile returns). `wrangler.jsonc` sets `keep_vars`, so values set in the dashboard survive deploys.
+- Add every hostname that serves the form (rotaryzcwest.org) to the Turnstile widget. Verify the Resend sender domain (DKIM/SPF records in DNS) before cutover.
+- Rate limiting uses the `CONTACT_LIMITER` binding in `wrangler.jsonc` (5 per minute per IP).
+- Previews cannot send mail: they do not get the production secrets and variables, and their hostname is not in `ALLOWED_HOSTNAMES` (TODO: confirm the secrets are not shared). Test the form on the production domain.
+- Locally, put `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL` in an untracked `.dev.vars` for `npx wrangler dev`.
+
+### Domain and cutover
+
+Attaching `rotaryzcwest.org` as a custom domain is a manual dashboard step, not done by this repo (the domain is still on Netlify DNS, TODO: confirm). `wrangler.jsonc` sets `workers_dev: false`, so once the domain is attached the site is not served from a `*.workers.dev` host, which would be a second, indexable copy. Before decommissioning Netlify, export the existing Netlify Forms submissions (Netlify dashboard, Forms, Export CSV); they are not migrated.
+
+### Workers Free plan
+
+Prerendering keeps page views off the Worker, which matters on the Free plan's 10 ms CPU limit per request: the earlier SSR version measured about 50 ms median CPU per page on a test deployment. Only `POST /api/contact` still runs the Worker.
+
+### GitHub CI
+
+`.github/workflows/ci.yml` runs `npm run check` only. The full build needs Contentful credentials to prerender, which GitHub Actions does not have; Workers Builds runs `npm run check && npm run build`.
 
 ## Performance Optimization
 
-### SSR Benefits
+### Prerendering Benefits
 
-- **Fast Time to First Byte (TTFB)** - Server renders complete HTML
+- **Fast Time to First Byte (TTFB)** - Complete HTML is served as a static asset
 - **SEO Optimized** - Full content available to crawlers
 - **No Hydration Overhead** - Eliminates client-side JavaScript complexity
 - **Reduced Bundle Size** - Minimal client-side JavaScript
@@ -228,7 +259,7 @@ The system includes comprehensive error handling:
 2. Edit content in the appropriate section
 3. Preview changes
 4. Publish content
-5. Changes appear on website immediately (SSR fetches fresh data)
+5. Changes appear after the next build and deploy: pages are prerendered, so publishing in Contentful alone does not change the live site (see [Content changes need a rebuild](#content-changes-need-a-rebuild))
 
 ### 2. Code Updates
 
@@ -265,14 +296,16 @@ The system includes comprehensive error handling:
 ### Debug Steps
 
 1. **Check environment variables**
+
    ```bash
    echo $CONTENTFUL_SPACE_ID
    echo $CONTENTFUL_ACCESS_TOKEN
    ```
 
 2. **Test API directly**
+
    ```javascript
-   import { fetchHomepageHeroSection } from './lib/contentful-api';
+   import { fetchHomepageHeroSection } from "./lib/contentful-api";
    const hero = await fetchHomepageHeroSection();
    console.log(hero);
    ```
