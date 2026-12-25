@@ -18,7 +18,7 @@ function load(path, imports, env = {}, preview = false) {
   const exports = {};
   runInNewContext(outputText, {
     exports,
-    require: (id) => imports[id] ?? (id === './memoize-entries' ? load('../app/lib/memoize-entries.ts', {}) : require(id)),
+    require: (id) => imports[id] ?? require(id),
     process: { env },
     console: { error() {}, log() {} },
     Response,

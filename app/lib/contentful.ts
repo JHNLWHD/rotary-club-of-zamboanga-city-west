@@ -1,8 +1,8 @@
 import { createClient } from 'contentful';
-import { memoizeEntries } from './memoize-entries';
+import pMemoize from 'p-memoize';
 
 // Contentful client configuration
-export const contentfulClient = memoizeEntries(createClient({
+export const contentfulClient = createClient({
   space: import.meta.env.VITE_CONTENTFUL_SPACE_ID || '',
   accessToken: import.meta.env.VITE_CONTENTFUL_ACCESS_TOKEN || '',
   environment: import.meta.env.VITE_CONTENTFUL_ENVIRONMENT || 'master',
@@ -10,7 +10,13 @@ export const contentfulClient = memoizeEntries(createClient({
   // Give up on a stalled one after 5 s, not the default 30 s, and allow more than the default 5 retries.
   timeout: 5_000,
   retryLimit: 10,
-}), import.meta.env.PROD);
+});
+
+// Prerendering runs every loader twice per page (HTML and .data) in one process, so without this the
+// same queries go to Contentful again for each page. Off in dev, where edits must show on reload.
+if (import.meta.env.PROD) {
+  contentfulClient.getEntries = pMemoize(contentfulClient.getEntries, { cacheKey: JSON.stringify });
+}
 
 // Contentful environment variables type
 export type ContentfulConfig = {
