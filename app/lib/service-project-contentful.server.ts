@@ -1,5 +1,6 @@
 import { createClient } from 'contentful';
 import { contentfulClient, getContentfulConfig } from './contentful';
+import { memoizeEntries } from './memoize-entries';
 
 let previewClient: typeof contentfulClient | undefined;
 
@@ -11,12 +12,12 @@ export function getServiceProjectClient(): typeof contentfulClient {
     if (!accessToken) throw new Error('Service-project draft preview is not configured.');
 
     const { spaceId, environment } = getContentfulConfig();
-    previewClient = createClient({
+    previewClient = memoizeEntries(createClient({
       space: spaceId,
       environment,
       host: 'preview.contentful.com',
       accessToken,
-    });
+    }), import.meta.env.PROD);
   }
 
   return previewClient;
