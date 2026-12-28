@@ -13,6 +13,8 @@ async function projectPaths() {
   const client = createClient({
     space: env.VITE_CONTENTFUL_SPACE_ID,
     environment: env.VITE_CONTENTFUL_ENVIRONMENT || "master",
+    timeout: 5_000, // see app/lib/contentful.ts
+    retryLimit: 10,
     ...(draft
       ? { host: "preview.contentful.com", accessToken: env.CONTENTFUL_PREVIEW_ACCESS_TOKEN }
       : { accessToken: env.VITE_CONTENTFUL_ACCESS_TOKEN }),

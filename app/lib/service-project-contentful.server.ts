@@ -1,5 +1,6 @@
 import { createClient } from 'contentful';
 import { contentfulClient, getContentfulConfig } from './contentful';
+import pMemoize from 'p-memoize';
 
 let previewClient: typeof contentfulClient | undefined;
 
@@ -17,6 +18,9 @@ export function getServiceProjectClient(): typeof contentfulClient {
       host: 'preview.contentful.com',
       accessToken,
     });
+    if (import.meta.env.PROD) {
+      previewClient.getEntries = pMemoize(previewClient.getEntries, { cacheKey: JSON.stringify });
+    }
   }
 
   return previewClient;

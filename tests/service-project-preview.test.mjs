@@ -10,7 +10,8 @@ const require = createRequire(import.meta.url);
 function load(path, imports, env = {}, preview = false) {
   const original = readFileSync(new URL(path, import.meta.url), 'utf8');
   const source = path === '../vite.config.ts' ? original : original
-    .replaceAll('import.meta.env.VITE_SERVICE_PROJECT_DRAFT_PREVIEW', JSON.stringify(String(preview)));
+    .replaceAll('import.meta.env.VITE_SERVICE_PROJECT_DRAFT_PREVIEW', JSON.stringify(String(preview)))
+    .replaceAll('import.meta.env.PROD', 'true');
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   });
@@ -59,7 +60,7 @@ test('published mode never creates a preview client even when a preview token ex
 test('draft mode uses the preview host and token and retains space and environment', () => {
   const created = [];
   const client = load('../app/lib/service-project-contentful.server.ts', {
-    contentful: { createClient: (options) => { created.push(options); return { preview: true }; } },
+    contentful: { createClient: (options) => { created.push(options); return { getEntries: async () => ({ items: [] }) }; } },
     './contentful': {
       contentfulClient: {},
       getContentfulConfig: () => ({ spaceId: 'club-space', environment: 'master', accessToken: 'delivery-token' }),
